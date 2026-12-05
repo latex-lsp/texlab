@@ -320,6 +320,19 @@ impl Server {
         let mut workspace = self.workspace.write();
         workspace.set_config(from_proto::config(options));
         self.watcher.watch(&mut workspace);
+
+        let uris = workspace
+            .iter()
+            .map(|document| document.uri.clone())
+            .collect::<Vec<_>>();
+        for uri in uris {
+            if let Some(document) = workspace.lookup(&uri) {
+                self.diagnostic_manager.update_syntax(&workspace, document);
+            }
+        }
+
+        drop(workspace);
+        self.publish_diagnostics_with_delay();
     }
 
     fn cancel(&self, _params: CancelParams) -> Result<()> {
