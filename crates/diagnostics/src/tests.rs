@@ -376,3 +376,75 @@ fn test_label_duplicate() {
         "#]],
     )
 }
+
+#[test]
+fn test_tex_verbatim_environment_no_false_positive() {
+    check(
+        r#"
+%! main.tex
+\begin{verbatim}
+  int syracuse(int u){
+      if (u % 2 == 0){
+          u = u / 2;
+      }
+  }
+\end{verbatim}
+"#,
+        expect![[r#"
+            []
+        "#]],
+    );
+}
+
+#[test]
+fn test_tex_custom_verbatim_environment_no_false_positive() {
+    let fixture = test_utils::fixture::Fixture::parse(
+        r#"
+%! main.tex
+\begin{ccode}
+  int syracuse(int u){
+      if (u % 2 == 0){
+          u = u / 2;
+      }
+  }
+\end{ccode}
+"#,
+    );
+    let mut workspace = fixture.workspace;
+    let mut config = base_db::Config::default();
+    config
+        .syntax
+        .verbatim_environments
+        .insert(String::from("ccode"));
+    workspace.set_config(config);
+
+    let mut manager = crate::Manager::default();
+    for document in workspace.iter() {
+        manager.update_syntax(&workspace, document);
+    }
+
+    let results = manager.get(&workspace);
+    let results = results
+        .iter()
+        .filter(|(_, diags)| !diags.is_empty())
+        .collect_vec();
+    expect![[r#"
+        []
+    "#]]
+    .assert_debug_eq(&results);
+}
+
+#[test]
+fn test_issue_1591_no_mismatched_environment_inside_verbatim() {
+    check(
+        r#"
+%! main.tex
+\begin{scriptsize}\begin{verbatim}
+\begin{document}
+\end{verbatim}\end{scriptsize}
+"#,
+        expect![[r#"
+            []
+        "#]],
+    );
+}

@@ -850,22 +850,16 @@ fn test_environment_asymptote() {
                       R_CURLY@10..11 "}"
                       WHITESPACE@11..12 "\n"
                       WHITESPACE@12..16 "    "
-                  TEXT@16..22
-                    WORD@16..22 "printf"
-                  MIXED_GROUP@22..39
-                    L_PAREN@22..23 "("
-                    TEXT@23..35
-                      WORD@23..29 "\"Hello"
-                      WHITESPACE@29..30 " "
-                      WORD@30..35 "World"
-                    GENERIC_COMMAND@35..37
-                      COMMAND_NAME@35..37 "\\n"
-                    TEXT@37..38
-                      WORD@37..38 "\""
-                    R_PAREN@38..39 ")"
-                  TEXT@39..41
-                    WORD@39..40 ";"
-                    WHITESPACE@40..41 "\n"
+                  VERBATIM@16..22 "printf"
+                  VERBATIM@22..23 "("
+                  VERBATIM@23..29 "\"Hello"
+                  VERBATIM@29..30 " "
+                  VERBATIM@30..35 "World"
+                  VERBATIM@35..37 "\\n"
+                  VERBATIM@37..38 "\""
+                  VERBATIM@38..39 ")"
+                  VERBATIM@39..40 ";"
+                  VERBATIM@40..41 "\n"
                   END@41..50
                     COMMAND_NAME@41..45 "\\end"
                     CURLY_GROUP_WORD@45..50
@@ -2948,14 +2942,12 @@ http://example.com
                           KEY@39..45
                             WORD@39..45 "minted"
                           R_CURLY@45..46 "}"
-                      CURLY_GROUP@46..53
-                        L_CURLY@46..47 "{"
-                        TEXT@47..51
-                          WORD@47..51 "bash"
-                        R_CURLY@51..52 "}"
-                        WHITESPACE@52..53 "\n"
-                      HREF@53..71 "http://example.com"
-                      WHITESPACE@71..72 "\n"
+                      VERBATIM@46..47 "{"
+                      VERBATIM@47..51 "bash"
+                      VERBATIM@51..52 "}"
+                      VERBATIM@52..53 "\n"
+                      VERBATIM@53..71 "http://example.com"
+                      VERBATIM@71..72 "\n"
                       END@72..85
                         COMMAND_NAME@72..76 "\\end"
                         CURLY_GROUP_WORD@76..85
@@ -4395,6 +4387,267 @@ fn test_double_bracket_curly_group_word_list() {
                         WORD@19..26 "eq:test"
                       R_CURLY@26..27 "}"
                     R_CURLY@27..28 "}"
+
+        "#]],
+    );
+}
+
+#[test]
+fn test_verbatim_environment_raw_content() {
+    check(
+        "\\begin{verbatim}\n100% \\foo { bar }\n\\end{verbatim}\n",
+        expect![[r#"
+            ROOT@0..50
+              PREAMBLE@0..50
+                ENVIRONMENT@0..50
+                  BEGIN@0..17
+                    COMMAND_NAME@0..6 "\\begin"
+                    CURLY_GROUP_WORD@6..17
+                      L_CURLY@6..7 "{"
+                      KEY@7..15
+                        WORD@7..15 "verbatim"
+                      R_CURLY@15..16 "}"
+                      WHITESPACE@16..17 "\n"
+                  VERBATIM@17..20 "100"
+                  VERBATIM@20..34 "% \\foo { bar }"
+                  VERBATIM@34..35 "\n"
+                  END@35..50
+                    COMMAND_NAME@35..39 "\\end"
+                    CURLY_GROUP_WORD@39..50
+                      L_CURLY@39..40 "{"
+                      KEY@40..48
+                        WORD@40..48 "verbatim"
+                      R_CURLY@48..49 "}"
+                      WHITESPACE@49..50 "\n"
+
+        "#]],
+    );
+}
+
+#[test]
+fn test_verbatim_environment_unbalanced_braces() {
+    check(
+        "\\begin{minted}\nint syracuse(int u){\n    if (u % 2 == 0){\n        u = u / 2;\n    }\n}\n\\end{minted}\n",
+        expect![[r#"
+            ROOT@0..97
+              PREAMBLE@0..97
+                ENVIRONMENT@0..97
+                  BEGIN@0..15
+                    COMMAND_NAME@0..6 "\\begin"
+                    CURLY_GROUP_WORD@6..15
+                      L_CURLY@6..7 "{"
+                      KEY@7..13
+                        WORD@7..13 "minted"
+                      R_CURLY@13..14 "}"
+                      WHITESPACE@14..15 "\n"
+                  VERBATIM@15..18 "int"
+                  VERBATIM@18..19 " "
+                  VERBATIM@19..27 "syracuse"
+                  VERBATIM@27..28 "("
+                  VERBATIM@28..31 "int"
+                  VERBATIM@31..32 " "
+                  VERBATIM@32..33 "u"
+                  VERBATIM@33..34 ")"
+                  VERBATIM@34..35 "{"
+                  VERBATIM@35..36 "\n"
+                  VERBATIM@36..40 "    "
+                  VERBATIM@40..42 "if"
+                  VERBATIM@42..43 " "
+                  VERBATIM@43..44 "("
+                  VERBATIM@44..45 "u"
+                  VERBATIM@45..46 " "
+                  VERBATIM@46..56 "% 2 == 0){"
+                  VERBATIM@56..57 "\n"
+                  VERBATIM@57..65 "        "
+                  VERBATIM@65..66 "u"
+                  VERBATIM@66..67 " "
+                  VERBATIM@67..68 "="
+                  VERBATIM@68..69 " "
+                  VERBATIM@69..70 "u"
+                  VERBATIM@70..71 " "
+                  VERBATIM@71..72 "/"
+                  VERBATIM@72..73 " "
+                  VERBATIM@73..75 "2;"
+                  VERBATIM@75..76 "\n"
+                  VERBATIM@76..80 "    "
+                  VERBATIM@80..81 "}"
+                  VERBATIM@81..82 "\n"
+                  VERBATIM@82..83 "}"
+                  VERBATIM@83..84 "\n"
+                  END@84..97
+                    COMMAND_NAME@84..88 "\\end"
+                    CURLY_GROUP_WORD@88..97
+                      L_CURLY@88..89 "{"
+                      KEY@89..95
+                        WORD@89..95 "minted"
+                      R_CURLY@95..96 "}"
+                      WHITESPACE@96..97 "\n"
+
+        "#]],
+    );
+}
+
+#[test]
+fn test_custom_verbatim_environment() {
+    let mut config = SyntaxConfig::default();
+    config.verbatim_environments.insert(String::from("ccode"));
+    let root = syntax::latex::SyntaxNode::new_root(parse_latex(
+        "\\begin{ccode}\nu % 2 { }\n\\end{ccode}\n",
+        &config,
+    ));
+    expect![[r#"
+        ROOT@0..36
+          PREAMBLE@0..36
+            ENVIRONMENT@0..36
+              BEGIN@0..14
+                COMMAND_NAME@0..6 "\\begin"
+                CURLY_GROUP_WORD@6..14
+                  L_CURLY@6..7 "{"
+                  KEY@7..12
+                    WORD@7..12 "ccode"
+                  R_CURLY@12..13 "}"
+                  WHITESPACE@13..14 "\n"
+              VERBATIM@14..15 "u"
+              VERBATIM@15..16 " "
+              VERBATIM@16..23 "% 2 { }"
+              VERBATIM@23..24 "\n"
+              END@24..36
+                COMMAND_NAME@24..28 "\\end"
+                CURLY_GROUP_WORD@28..36
+                  L_CURLY@28..29 "{"
+                  KEY@29..34
+                    WORD@29..34 "ccode"
+                  R_CURLY@34..35 "}"
+                  WHITESPACE@35..36 "\n"
+
+    "#]]
+    .assert_debug_eq(&root);
+}
+
+#[test]
+fn test_non_verbatim_environment_unchanged() {
+    check(
+        "\\begin{foo}\nbar } baz\n\\end{foo}\n",
+        expect![[r#"
+            ROOT@0..32
+              PREAMBLE@0..22
+                ENVIRONMENT@0..16
+                  BEGIN@0..12
+                    COMMAND_NAME@0..6 "\\begin"
+                    CURLY_GROUP_WORD@6..12
+                      L_CURLY@6..7 "{"
+                      KEY@7..10
+                        WORD@7..10 "foo"
+                      R_CURLY@10..11 "}"
+                      WHITESPACE@11..12 "\n"
+                  TEXT@12..16
+                    WORD@12..15 "bar"
+                    WHITESPACE@15..16 " "
+                ERROR@16..17
+                  R_CURLY@16..17 "}"
+                WHITESPACE@17..18 " "
+                TEXT@18..22
+                  WORD@18..21 "baz"
+                  WHITESPACE@21..22 "\n"
+              GENERIC_COMMAND@22..32
+                COMMAND_NAME@22..26 "\\end"
+                CURLY_GROUP@26..32
+                  L_CURLY@26..27 "{"
+                  TEXT@27..30
+                    WORD@27..30 "foo"
+                  R_CURLY@30..31 "}"
+                  WHITESPACE@31..32 "\n"
+
+        "#]],
+    );
+}
+
+#[test]
+fn test_issue_1590_percent_in_custom_verbatim_env() {
+    let mut config = SyntaxConfig::default();
+    config
+        .verbatim_environments
+        .insert(String::from("Verbatim"));
+    let root = syntax::latex::SyntaxNode::new_root(parse_latex(
+        "\\begin{Verbatim}\n{ printf(\"%s\", x); }\n\\end{Verbatim}\n",
+        &config,
+    ));
+    expect![[r#"
+        ROOT@0..53
+          PREAMBLE@0..53
+            ENVIRONMENT@0..53
+              BEGIN@0..17
+                COMMAND_NAME@0..6 "\\begin"
+                CURLY_GROUP_WORD@6..17
+                  L_CURLY@6..7 "{"
+                  KEY@7..15
+                    WORD@7..15 "Verbatim"
+                  R_CURLY@15..16 "}"
+                  WHITESPACE@16..17 "\n"
+              VERBATIM@17..18 "{"
+              VERBATIM@18..19 " "
+              VERBATIM@19..25 "printf"
+              VERBATIM@25..26 "("
+              VERBATIM@26..27 "\""
+              VERBATIM@27..37 "%s\", x); }"
+              VERBATIM@37..38 "\n"
+              END@38..53
+                COMMAND_NAME@38..42 "\\end"
+                CURLY_GROUP_WORD@42..53
+                  L_CURLY@42..43 "{"
+                  KEY@43..51
+                    WORD@43..51 "Verbatim"
+                  R_CURLY@51..52 "}"
+                  WHITESPACE@52..53 "\n"
+
+    "#]]
+    .assert_debug_eq(&root);
+}
+
+#[test]
+fn test_issue_1591_delimiters_inside_verbatim_not_on_own_line() {
+    check(
+        "\\begin{scriptsize}\\begin{verbatim}\n\\begin{document}\n\\end{verbatim}\\end{scriptsize}\n",
+        expect![[r#"
+            ROOT@0..83
+              PREAMBLE@0..83
+                ENVIRONMENT@0..83
+                  BEGIN@0..18
+                    COMMAND_NAME@0..6 "\\begin"
+                    CURLY_GROUP_WORD@6..18
+                      L_CURLY@6..7 "{"
+                      KEY@7..17
+                        WORD@7..17 "scriptsize"
+                      R_CURLY@17..18 "}"
+                  ENVIRONMENT@18..66
+                    BEGIN@18..35
+                      COMMAND_NAME@18..24 "\\begin"
+                      CURLY_GROUP_WORD@24..35
+                        L_CURLY@24..25 "{"
+                        KEY@25..33
+                          WORD@25..33 "verbatim"
+                        R_CURLY@33..34 "}"
+                        WHITESPACE@34..35 "\n"
+                    VERBATIM@35..41 "\\begin"
+                    VERBATIM@41..42 "{"
+                    VERBATIM@42..50 "document"
+                    VERBATIM@50..51 "}"
+                    VERBATIM@51..52 "\n"
+                    END@52..66
+                      COMMAND_NAME@52..56 "\\end"
+                      CURLY_GROUP_WORD@56..66
+                        L_CURLY@56..57 "{"
+                        KEY@57..65
+                          WORD@57..65 "verbatim"
+                        R_CURLY@65..66 "}"
+                  END@66..83
+                    COMMAND_NAME@66..70 "\\end"
+                    CURLY_GROUP_WORD@70..83
+                      L_CURLY@70..71 "{"
+                      KEY@71..81
+                        WORD@71..81 "scriptsize"
+                      R_CURLY@81..82 "}"
+                      WHITESPACE@82..83 "\n"
 
         "#]],
     );

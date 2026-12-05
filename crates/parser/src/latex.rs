@@ -1,6 +1,7 @@
 mod lexer;
 
 use rowan::{GreenNode, GreenNodeBuilder};
+use rustc_hash::FxHashSet;
 use syntax::latex::SyntaxKind::{self, *};
 
 use crate::SyntaxConfig;
@@ -36,13 +37,15 @@ struct KeyOptions {
 struct Parser<'a> {
     lexer: Lexer<'a>,
     builder: GreenNodeBuilder<'static>,
+    verbatim_environments: &'a FxHashSet<String>,
 }
 
 impl<'a> Parser<'a> {
-    pub fn new(text: &'a str, config: &SyntaxConfig) -> Self {
+    pub fn new(text: &'a str, config: &'a SyntaxConfig) -> Self {
         Self {
             lexer: Lexer::new(text, config),
             builder: GreenNodeBuilder::new(),
+            verbatim_environments: &config.verbatim_environments,
         }
     }
 
@@ -547,21 +550,64 @@ impl<'a> Parser<'a> {
         self.builder.finish_node();
     }
 
+    fn peek_begin_name(&self) -> Option<String> {
+        let mut n = 1;
+        while matches!(
+            self.lexer.peek_nth(n),
+            Some(Token::LineBreak | Token::Whitespace | Token::LineComment)
+        ) {
+            n += 1;
+        }
+        if self.lexer.peek_nth(n) != Some(Token::LCurly) {
+            return None;
+        }
+        n += 1;
+
+        let mut name = String::new();
+        loop {
+            match self.lexer.peek_nth(n) {
+                Some(Token::Word | Token::Pipe) => {
+                    name.push_str(self.lexer.text_nth(n)?);
+                    n += 1;
+                }
+                Some(Token::LineBreak | Token::Whitespace | Token::LineComment) => {
+                    n += 1;
+                }
+                _ => break,
+            }
+        }
+
+        Some(name)
+    }
+
     fn environment(&mut self) {
         self.builder.start_node(ENVIRONMENT.into());
+        let verbatim = self
+            .peek_begin_name()
+            .is_some_and(|name| self.verbatim_environments.contains(&name));
         self.begin();
 
-        while self
-            .peek()
-            .filter(|&kind| {
-                !matches!(
-                    kind,
-                    Token::RCurly | Token::CommandName(CommandName::EndEnvironment)
-                )
-            })
-            .is_some()
-        {
-            self.content(ParserContext::default());
+        if verbatim {
+            while self
+                .peek()
+                .filter(|&kind| kind != Token::CommandName(CommandName::EndEnvironment))
+                .is_some()
+            {
+                self.eat_remap(SyntaxKind::VERBATIM);
+            }
+        } else {
+            while self
+                .peek()
+                .filter(|&kind| {
+                    !matches!(
+                        kind,
+                        Token::RCurly | Token::CommandName(CommandName::EndEnvironment)
+                    )
+                })
+                .is_some()
+            {
+                self.content(ParserContext::default());
+            }
         }
 
         if self.peek() == Some(Token::CommandName(CommandName::EndEnvironment)) {
