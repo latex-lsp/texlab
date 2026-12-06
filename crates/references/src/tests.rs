@@ -169,6 +169,23 @@ fn test_label_reference_include_decl() {
 }
 
 #[test]
+fn test_label_reference_options() {
+    check(
+        r#"
+%! foo.tex
+\label{foo}
+        |
+
+%! bar.tex
+\zcref[S]{foo}
+          ^^^
+\input{foo.tex}
+"#,
+        false,
+    );
+}
+
+#[test]
 fn test_string_reference() {
     check(
         r#"

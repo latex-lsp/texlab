@@ -3157,6 +3157,33 @@ fn test_label_reference_multiple() {
 }
 
 #[test]
+fn test_label_reference_options() {
+    check(
+        r#"\zcref[nocomp]{foo,bar}"#,
+        expect![[r#"
+        ROOT@0..23
+          PREAMBLE@0..23
+            LABEL_REFERENCE@0..23
+              COMMAND_NAME@0..6 "\\zcref"
+              BRACK_GROUP@6..14
+                L_BRACK@6..7 "["
+                TEXT@7..13
+                  WORD@7..13 "nocomp"
+                R_BRACK@13..14 "]"
+              CURLY_GROUP_WORD_LIST@14..23
+                L_CURLY@14..15 "{"
+                KEY@15..18
+                  WORD@15..18 "foo"
+                COMMA@18..19 ","
+                KEY@19..22
+                  WORD@19..22 "bar"
+                R_CURLY@22..23 "}"
+
+    "#]],
+    );
+}
+
+#[test]
 fn test_label_reference_range_error() {
     check(
         r#"\crefrange{foo{bar}"#,
