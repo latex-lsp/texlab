@@ -5,6 +5,7 @@ use base_db::{
     Document, Workspace,
     deps::{self, ProjectRoot},
 };
+use line_index::LineCol;
 use thiserror::Error;
 use url::Url;
 
@@ -38,12 +39,14 @@ pub struct ForwardSearch {
 }
 
 impl ForwardSearch {
+    /// Uses `position` (line and UTF-8 column) or, without it, the last known
+    /// cursor position of the document.
     pub fn new(
         workspace: &Workspace,
         uri: &Url,
-        line: Option<u32>,
+        position: Option<LineCol>,
     ) -> Result<Self, ForwardSearchError> {
-        log::debug!("[FwdSearch] Preparing forward search: document={uri}, line={line:#?}");
+        log::debug!("[FwdSearch] Preparing forward search: document={uri}, position={position:#?}");
         let synctex_config = workspace
             .config()
             .synctex
@@ -71,13 +74,20 @@ impl ForwardSearch {
             .ok_or_else(|| ForwardSearchError::InvalidPath(child.uri.clone()))?;
         let tex_path = tex_path.to_string_lossy().into_owned();
 
-        let line = line.unwrap_or(child.cursor.line);
-        let line = (line + 1).to_string();
+        let position = position.unwrap_or(child.cursor);
+        let line = (position.line + 1).to_string();
+        // One-based UTF-8 (byte) column, so viewers can find the word at the cursor.
+        let column = (position.col + 1).to_string();
 
         let program = synctex_config.program.clone();
         let args = replace_placeholders(
             &synctex_config.args,
-            &[('f', &tex_path), ('p', &pdf_path), ('l', &line)],
+            &[
+                ('f', &tex_path),
+                ('p', &pdf_path),
+                ('l', &line),
+                ('c', &column),
+            ],
         );
 
         Ok(Self { program, args })
@@ -135,5 +145,63 @@ impl ForwardSearch {
             .status()?;
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use base_db::{Config, Owner, SynctexConfig, Workspace};
+    use distro::Language;
+    use line_index::LineCol;
+    use url::Url;
+
+    use super::ForwardSearch;
+
+    fn setup() -> (tempfile::TempDir, Workspace, Url) {
+        let dir = tempfile::tempdir().unwrap();
+        let tex_path = dir.path().join("main.tex");
+        std::fs::write(&tex_path, "").unwrap();
+        std::fs::write(dir.path().join("main.pdf"), "").unwrap();
+
+        let uri = Url::from_file_path(&tex_path).unwrap();
+        let mut workspace = Workspace::default();
+        workspace.set_config(Config {
+            synctex: Some(SynctexConfig {
+                program: String::from("viewer"),
+                args: vec![String::from("%l:%c:%f"), String::from("%p")],
+            }),
+            ..Config::default()
+        });
+
+        workspace.open(
+            uri.clone(),
+            String::from("\\documentclass{article}\n\\begin{document}\nfoo bar\n"),
+            Language::Tex,
+            Owner::Client,
+            LineCol { line: 2, col: 4 },
+        );
+
+        (dir, workspace, uri)
+    }
+
+    #[test]
+    fn test_column_from_position() {
+        let (dir, workspace, uri) = setup();
+        let command =
+            ForwardSearch::new(&workspace, &uri, Some(LineCol { line: 1, col: 7 })).unwrap();
+
+        let tex_path = dir.path().join("main.tex");
+        assert_eq!(command.args[0], format!("2:8:{}", tex_path.display()));
+    }
+
+    #[test]
+    fn test_column_from_cursor() {
+        let (dir, workspace, uri) = setup();
+        let command = ForwardSearch::new(&workspace, &uri, None).unwrap();
+
+        let tex_path = dir.path().join("main.tex");
+        let pdf_path = dir.path().join("main.pdf");
+        assert_eq!(command.args[0], format!("3:5:{}", tex_path.display()));
+        assert_eq!(command.args[1], pdf_path.display().to_string());
     }
 }

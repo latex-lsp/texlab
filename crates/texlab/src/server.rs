@@ -771,11 +771,10 @@ impl Server {
         normalize_uri(&mut uri);
 
         let client = self.client.clone();
-        let command = ForwardSearch::new(
-            &self.workspace.read(),
-            &uri,
-            position.map(|position| position.line),
-        );
+        let workspace = self.workspace.read();
+        let position = position.map(|position| cursor_from_lsp(&workspace, &uri, position));
+        let command = ForwardSearch::new(&workspace, &uri, position);
+        drop(workspace);
 
         self.pool.execute(move || {
             let status = match command.and_then(ForwardSearch::run) {
