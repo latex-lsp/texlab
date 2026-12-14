@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Run the clean command in the directory of the project root instead of the working directory of the server
 - Use `texlab.diagnosticsDelay` to debounce diagnostics updates with the goal of reducing load of the client
   ([#1551](https://github.com/latex-lsp/texlab/issues/1551))
+- Update the cursor position used by forward search after building on `textDocument/documentHighlight` requests,
+  so it follows the cursor in clients that cannot pass the position to `textDocument/build`
 
 ## [5.26.0] - 2026-06-25
 

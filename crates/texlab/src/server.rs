@@ -16,7 +16,7 @@ use base_db::{Owner, Workspace, deps};
 use commands::{BuildCommand, CleanCommand, CleanTarget, ForwardSearch};
 use crossbeam_channel::{Receiver, Sender};
 use distro::{Distro, Language};
-use line_index::LineCol;
+use line_index::{LineCol, LineColUtf16};
 use lsp_server::{Connection, ErrorCode, Message, RequestId};
 use lsp_types::{notification::*, request::*, *};
 use notify::event::ModifyKind;
@@ -526,13 +526,9 @@ impl Server {
 
     fn update_cursor(&self, uri: &lsp_types::Uri, position: Position) {
         let uri = &from_proto::url(uri);
-        self.workspace.write().set_cursor(
-            uri,
-            LineCol {
-                line: position.line,
-                col: 0,
-            },
-        );
+        let mut workspace = self.workspace.write();
+        let cursor = cursor_from_lsp(&workspace, uri, position);
+        workspace.set_cursor(uri, cursor);
     }
 
     fn completion_resolve(&self, id: RequestId, mut item: CompletionItem) -> Result<()> {
@@ -588,6 +584,10 @@ impl Server {
     }
 
     fn document_highlight(&self, id: RequestId, params: DocumentHighlightParams) -> Result<()> {
+        // Clients request highlights as the cursor moves, which keeps the cursor
+        // used by forward search after building up to date.
+        let uri_and_pos = &params.text_document_position_params;
+        self.update_cursor(&uri_and_pos.text_document.uri, uri_and_pos.position);
         self.run_query(id, move |db| {
             highlight::find_all(db, params).unwrap_or_default()
         });
@@ -1209,5 +1209,72 @@ impl FileWatcher {
 
     pub fn watch(&mut self, workspace: &mut Workspace) {
         deps::watch(workspace, &mut self.watcher, &mut self.watched_dirs);
+    }
+}
+
+/// Converts an LSP position (UTF-16 column) into a line and UTF-8 column.
+fn cursor_from_lsp(workspace: &Workspace, uri: &Url, position: Position) -> LineCol {
+    workspace
+        .lookup(uri)
+        .and_then(|document| {
+            document.line_index.to_utf8(LineColUtf16 {
+                line: position.line,
+                col: position.character,
+            })
+        })
+        .unwrap_or(LineCol {
+            line: position.line,
+            col: 0,
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use base_db::{Owner, Workspace};
+    use distro::Language;
+    use line_index::LineCol;
+    use lsp_types::Position;
+    use url::Url;
+
+    use super::cursor_from_lsp;
+
+    #[test]
+    fn test_cursor_from_lsp_converts_utf16_to_utf8() {
+        let uri = Url::parse("file:///texlab/main.tex").unwrap();
+        let mut workspace = Workspace::default();
+        workspace.open(
+            uri.clone(),
+            String::from("Text\nÜnïcode 𝔸 word\n"),
+            Language::Tex,
+            Owner::Client,
+            LineCol { line: 0, col: 0 },
+        );
+
+        // "Ünïcode 𝔸 " is 11 UTF-16 code units and 15 bytes.
+        let cursor = cursor_from_lsp(
+            &workspace,
+            &uri,
+            Position {
+                line: 1,
+                character: 11,
+            },
+        );
+
+        assert_eq!(cursor, LineCol { line: 1, col: 15 });
+    }
+
+    #[test]
+    fn test_cursor_from_lsp_unknown_document() {
+        let uri = Url::parse("file:///texlab/missing.tex").unwrap();
+        let cursor = cursor_from_lsp(
+            &Workspace::default(),
+            &uri,
+            Position {
+                line: 3,
+                character: 5,
+            },
+        );
+
+        assert_eq!(cursor, LineCol { line: 3, col: 0 });
     }
 }
