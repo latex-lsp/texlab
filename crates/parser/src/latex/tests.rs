@@ -3692,6 +3692,45 @@ fn test_theorem_definition_thmtools() {
 }
 
 #[test]
+fn test_theorem_definition_keytheorems() {
+    check(
+        r#"\newkeytheorem{lemma}[name=Lemma, sibling=theorem]"#,
+        expect![[r#"
+            ROOT@0..50
+              PREAMBLE@0..50
+                THEOREM_DEFINITION_THMTOOLS@0..50
+                  COMMAND_NAME@0..14 "\\newkeytheorem"
+                  CURLY_GROUP_WORD_LIST@14..21
+                    L_CURLY@14..15 "{"
+                    KEY@15..20
+                      WORD@15..20 "lemma"
+                    R_CURLY@20..21 "}"
+                  BRACK_GROUP_KEY_VALUE@21..50
+                    L_BRACK@21..22 "["
+                    KEY_VALUE_BODY@22..49
+                      KEY_VALUE_PAIR@22..32
+                        KEY@22..26
+                          WORD@22..26 "name"
+                        EQUALITY_SIGN@26..27 "="
+                        VALUE@27..32
+                          TEXT@27..32
+                            WORD@27..32 "Lemma"
+                      COMMA@32..33 ","
+                      WHITESPACE@33..34 " "
+                      KEY_VALUE_PAIR@34..49
+                        KEY@34..41
+                          WORD@34..41 "sibling"
+                        EQUALITY_SIGN@41..42 "="
+                        VALUE@42..49
+                          TEXT@42..49
+                            WORD@42..49 "theorem"
+                    R_BRACK@49..50 "]"
+
+        "#]],
+    );
+}
+
+#[test]
 fn test_theorem_definition_thmtools_multiple() {
     check(
         r#"\declaretheorem[sibling=table, style=thmbox]{definition, theorem, lemma, corollary, proposition}"#,
