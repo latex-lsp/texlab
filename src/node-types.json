@@ -5231,6 +5231,10 @@
             "named": false
           },
           {
+            "type": "\\footref",
+            "named": false
+          },
+          {
             "type": "\\labelcpageref",
             "named": false
           },
@@ -5283,7 +5287,35 @@
             "named": false
           },
           {
+            "type": "\\ref*",
+            "named": false
+          },
+          {
+            "type": "\\subref",
+            "named": false
+          },
+          {
+            "type": "\\subref*",
+            "named": false
+          },
+          {
             "type": "\\vref",
+            "named": false
+          },
+          {
+            "type": "\\zcpageref",
+            "named": false
+          },
+          {
+            "type": "\\zcpageref*",
+            "named": false
+          },
+          {
+            "type": "\\zcref",
+            "named": false
+          },
+          {
+            "type": "\\zcref*",
             "named": false
           }
         ]
@@ -5294,6 +5326,16 @@
         "types": [
           {
             "type": "curly_group_label_list",
+            "named": true
+          }
+        ]
+      },
+      "options": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "brack_group",
             "named": true
           }
         ]
@@ -5331,6 +5373,22 @@
           {
             "type": "\\crefrange*",
             "named": false
+          },
+          {
+            "type": "\\vpagerefrange",
+            "named": false
+          },
+          {
+            "type": "\\vpagerefrange*",
+            "named": false
+          },
+          {
+            "type": "\\vrefrange",
+            "named": false
+          },
+          {
+            "type": "\\vrefrange*",
+            "named": false
           }
         ]
       },
@@ -5340,6 +5398,16 @@
         "types": [
           {
             "type": "curly_group_label",
+            "named": true
+          }
+        ]
+      },
+      "options": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "brack_group",
             "named": true
           }
         ]
@@ -10563,6 +10631,10 @@
     "named": false
   },
   {
+    "type": "\\footref",
+    "named": false
+  },
+  {
     "type": "\\ftvolcite",
     "named": false
   },
@@ -10879,6 +10951,10 @@
     "named": false
   },
   {
+    "type": "\\ref*",
+    "named": false
+  },
+  {
     "type": "\\refstepcounter",
     "named": false
   },
@@ -10959,6 +11035,14 @@
     "named": false
   },
   {
+    "type": "\\subref",
+    "named": false
+  },
+  {
+    "type": "\\subref*",
+    "named": false
+  },
+  {
     "type": "\\subsection",
     "named": false
   },
@@ -11031,11 +11115,43 @@
     "named": false
   },
   {
+    "type": "\\vpagerefrange",
+    "named": false
+  },
+  {
+    "type": "\\vpagerefrange*",
+    "named": false
+  },
+  {
     "type": "\\vref",
     "named": false
   },
   {
+    "type": "\\vrefrange",
+    "named": false
+  },
+  {
+    "type": "\\vrefrange*",
+    "named": false
+  },
+  {
     "type": "\\xdef",
+    "named": false
+  },
+  {
+    "type": "\\zcpageref",
+    "named": false
+  },
+  {
+    "type": "\\zcpageref*",
+    "named": false
+  },
+  {
+    "type": "\\zcref",
+    "named": false
+  },
+  {
+    "type": "\\zcref*",
     "named": false
   },
   {

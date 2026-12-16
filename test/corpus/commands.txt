@@ -459,3 +459,42 @@ Reference ranges
   	(curly_group_label
 	  (label))))
 
+================================================================================
+References with options
+================================================================================
+
+\zcref[S]{foo,bar}
+\subref*{foo}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (label_reference
+    (brack_group
+      (text
+        (word)))
+    (curly_group_label_list
+      (label)
+      (label)))
+  (label_reference
+    (curly_group_label_list
+      (label))))
+
+================================================================================
+Reference ranges with options
+================================================================================
+
+\vrefrange[here]{foo}{bar}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (label_reference_range
+    (brack_group
+      (text
+        (word)))
+    (curly_group_label
+      (label))
+    (curly_group_label
+      (label))))
+

@@ -5681,6 +5681,10 @@
               },
               {
                 "type": "STRING",
+                "value": "\\ref*"
+              },
+              {
+                "type": "STRING",
                 "value": "\\eqref"
               },
               {
@@ -5778,6 +5782,50 @@
               {
                 "type": "STRING",
                 "value": "\\labelcpageref*"
+              },
+              {
+                "type": "STRING",
+                "value": "\\zcref"
+              },
+              {
+                "type": "STRING",
+                "value": "\\zcref*"
+              },
+              {
+                "type": "STRING",
+                "value": "\\zcpageref"
+              },
+              {
+                "type": "STRING",
+                "value": "\\zcpageref*"
+              },
+              {
+                "type": "STRING",
+                "value": "\\footref"
+              },
+              {
+                "type": "STRING",
+                "value": "\\subref"
+              },
+              {
+                "type": "STRING",
+                "value": "\\subref*"
+              }
+            ]
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "options",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "brack_group"
+              },
+              {
+                "type": "BLANK"
               }
             ]
           }
@@ -5824,6 +5872,38 @@
               {
                 "type": "STRING",
                 "value": "\\Cpagerefrange"
+              },
+              {
+                "type": "STRING",
+                "value": "\\vrefrange"
+              },
+              {
+                "type": "STRING",
+                "value": "\\vrefrange*"
+              },
+              {
+                "type": "STRING",
+                "value": "\\vpagerefrange"
+              },
+              {
+                "type": "STRING",
+                "value": "\\vpagerefrange*"
+              }
+            ]
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "options",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "brack_group"
+              },
+              {
+                "type": "BLANK"
               }
             ]
           }
