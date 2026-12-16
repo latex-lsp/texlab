@@ -117,6 +117,67 @@ fn test_entry() {
 }
 
 #[test]
+fn test_entry_related() {
+    check(
+        r#"
+%! main.bib
+@article{foo, related = {bar, baz}}
+                               |
+                              ^^^
+@article{bar,}
+@article{baz,}
+         ^^^
+^^^^^^^^^^^^^^"#,
+    )
+}
+
+#[test]
+fn test_entry_crossref_other_file() {
+    check(
+        r#"
+%! main.tex
+\addbibresource{a.bib}
+\addbibresource{b.bib}
+
+%! a.bib
+@inproceedings{foo, crossref = {bar}}
+                                 |
+                                ^^^
+
+%! b.bib
+@proceedings{bar,}
+             ^^^
+^^^^^^^^^^^^^^^^^^"#,
+    )
+}
+
+#[test]
+fn test_entry_related_string() {
+    check(
+        r#"
+%! main.bib
+@string{keys = {bar}}
+        ^^^^
+^^^^^^^^^^^^^^^^^^^^^
+@article{foo, related = keys}
+                         |
+                        ^^^^
+@article{bar,}"#,
+    )
+}
+
+#[test]
+fn test_entry_other_field() {
+    check(
+        r#"
+%! main.bib
+@article{foo, note = {bar}}
+                       |
+@article{bar,}"#,
+    )
+}
+
+#[test]
 fn test_string_simple() {
     check(
         r#"

@@ -1,6 +1,7 @@
 mod acronym;
 mod citation;
 mod command;
+mod entry_reference;
 mod include;
 mod label;
 mod string_ref;
@@ -38,6 +39,7 @@ pub fn goto_definition<'a>(params: &DefinitionParams<'a>) -> FxHashSet<Definitio
     command::goto_definition(&mut context);
     include::goto_definition(&mut context);
     citation::goto_definition(&mut context);
+    entry_reference::goto_definition(&mut context);
     label::goto_definition(&mut context);
     string_ref::goto_definition(&mut context);
     acronym::goto_definition(&mut context);
