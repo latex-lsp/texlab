@@ -521,6 +521,70 @@ fn test_theorem_thmtools() {
 }
 
 #[test]
+fn test_theorem_keytheorems() {
+    let fixture = Fixture::parse(
+        r#"
+%! main.tex
+\documentclass{article}
+\usepackage{keytheorems}
+\newkeytheorem{theorem}[name=Theorem, parent=section, Refname={Theorem,Theorems}]
+\newkeytheorem{lemma}[name=Lemma, sibling=theorem]
+
+\begin{document}
+
+\begin{theorem}\label{thm:foo}
+    Foo
+\end{theorem}
+
+\begin{lemma}[Bar]\label{thm:bar}
+    Bar
+\end{lemma}
+
+\end{document}
+|
+
+%! main.aux
+\relax
+\newlabel{thm:foo}{{1.1}{1}}
+\newlabel{thm:bar}{{1.2}{1}}"#,
+    );
+
+    check(
+        &fixture,
+        expect![[r#"
+        [
+            Symbol {
+                name: "Theorem 1.1",
+                kind: Theorem,
+                label: Some(
+                    Span(
+                        "thm:foo",
+                        216..231,
+                    ),
+                ),
+                full_range: 201..253,
+                selection_range: 216..231,
+                children: [],
+            },
+            Symbol {
+                name: "Lemma 1.2 (Bar)",
+                kind: Theorem,
+                label: Some(
+                    Span(
+                        "thm:bar",
+                        273..288,
+                    ),
+                ),
+                full_range: 255..308,
+                selection_range: 273..288,
+                children: [],
+            },
+        ]
+    "#]],
+    );
+}
+
+#[test]
 fn test_allowed_patterns() {
     let mut fixture = Fixture::parse(
         r#"

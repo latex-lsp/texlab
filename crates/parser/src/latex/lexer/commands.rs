@@ -65,7 +65,9 @@ pub fn classify(name: &str, config: &SyntaxConfig) -> CommandName {
         | "Glsentryshort" | "glsentryshortpl" | "Glsentryshortpl" | "glsentryfullpl"
         | "Glsentryfullpl" => CommandName::AcronymReference,
         "newtheorem" | "newtheorem*" => CommandName::TheoremDefinitionAmsThm,
-        "declaretheorem" | "declaretheorem*" => CommandName::TheoremDefinitionThmTools,
+        "declaretheorem" | "declaretheorem*" | "newkeytheorem" => {
+            CommandName::TheoremDefinitionThmTools
+        }
         "color" | "colorbox" | "textcolor" | "pagecolor" => CommandName::ColorReference,
         "definecolor" => CommandName::ColorDefinition,
         "definecolorset" => CommandName::ColorSetDefinition,

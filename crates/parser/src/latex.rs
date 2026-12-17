@@ -1112,6 +1112,10 @@ impl<'a> Parser<'a> {
             self.curly_group_word_list();
         }
 
+        if self.lexer.peek() == Some(Token::LBrack) {
+            self.brack_group_key_value();
+        }
+
         self.builder.finish_node();
     }
 
