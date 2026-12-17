@@ -252,10 +252,15 @@ static DEFAULT_LABEL_DEFINITION_PREFIXES: &[(&str, &str)] = &[];
 
 static DEFAULT_LABEL_REFERENCE_COMMANDS: &[&str] = &[
     "ref",
+    "ref*",
     "vref",
     "Vref",
     "autoref",
+    "autoref*",
     "pageref",
+    "pageref*",
+    "autopageref",
+    "autopageref*",
     "cref",
     "cref*",
     "Cref",
@@ -274,6 +279,8 @@ static DEFAULT_LABEL_REFERENCE_COMMANDS: &[&str] = &[
     "labelcpageref",
     "eqref",
     "footref",
+    "subref",
+    "subref*",
 ];
 
 static DEFAULT_LABEL_REFERENCE_PREFIXES: &[(&str, &str)] = &[];
