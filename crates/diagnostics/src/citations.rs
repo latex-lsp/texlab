@@ -48,9 +48,7 @@ pub fn detect_unused_entries<'a>(
     document: &'a Document,
     results: &mut FxHashMap<Url, Vec<Diagnostic>>,
 ) -> Option<()> {
-    let citations: FxHashSet<&str> = Citation::find_all(project)
-        .map(|(_, citation)| citation.name_text())
-        .collect();
+    let citations = find_used_keys(project);
 
     if let Some(data) = document.data.as_bib() {
         // If this is a huge bibliography, then don't bother checking for unused entries.
@@ -82,6 +80,34 @@ pub fn detect_unused_entries<'a>(
     }
 
     Some(())
+}
+
+fn find_used_keys<'a>(project: &Project<'a>) -> FxHashSet<&'a str> {
+    let bibs: Vec<_> = project
+        .documents
+        .iter()
+        .filter_map(|document| document.data.as_bib())
+        .collect();
+
+    let mut used: FxHashSet<&str> = Citation::find_all(project)
+        .map(|(_, citation)| citation.name_text())
+        .collect();
+
+    let mut pending: Vec<&str> = used.iter().copied().collect();
+    while let Some(key) = pending.pop() {
+        let references = bibs
+            .iter()
+            .filter_map(|data| data.semantics.entry_references.get(key))
+            .flatten();
+
+        for reference in references {
+            if used.insert(&reference.text) {
+                pending.push(&reference.text);
+            }
+        }
+    }
+
+    used
 }
 
 pub fn detect_duplicate_entries(

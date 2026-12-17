@@ -335,6 +335,161 @@ fn test_citation_unused() {
 }
 
 #[test]
+fn test_citation_unused_related() {
+    check(
+        r#"
+%! main.tex
+\addbibresource{main.bib}
+\cite{foo}
+
+%! main.bib
+@article{foo, related = {bar, baz}}
+@article{bar,}
+@article{baz,}
+@article{qux,}
+"#,
+        expect![[r#"
+            [
+                (
+                    "file:///texlab/main.bib",
+                    [
+                        Bib(
+                            75..78,
+                            UnusedEntry,
+                        ),
+                    ],
+                ),
+            ]
+        "#]],
+    )
+}
+
+#[test]
+fn test_citation_unused_crossref_xref_xdata() {
+    check(
+        r#"
+%! main.tex
+\addbibresource{main.bib}
+\cite{foo}
+
+%! main.bib
+@inproceedings{foo, Crossref = {bar}, xref = {baz}, XDATA = {qux,quux}}
+@proceedings{bar,}
+@proceedings{baz,}
+@xdata{qux,}
+@xdata{quux,}
+"#,
+        expect![[r#"
+            []
+        "#]],
+    )
+}
+
+#[test]
+fn test_citation_unused_entryset() {
+    check(
+        r#"
+%! main.tex
+\addbibresource{main.bib}
+\cite{set}
+
+%! main.bib
+@set{set, entryset = {foo, bar}}
+@article{foo,}
+@article{bar,}
+"#,
+        expect![[r#"
+            []
+        "#]],
+    )
+}
+
+#[test]
+fn test_citation_unused_entryset_uncited() {
+    check(
+        r#"
+%! main.bib
+@set{set, entryset = {foo, bar}}
+@article{foo,}
+@article{bar,}
+"#,
+        expect![[r#"
+            [
+                (
+                    "file:///texlab/main.bib",
+                    [
+                        Bib(
+                            5..8,
+                            UnusedEntry,
+                        ),
+                        Bib(
+                            42..45,
+                            UnusedEntry,
+                        ),
+                        Bib(
+                            57..60,
+                            UnusedEntry,
+                        ),
+                    ],
+                ),
+            ]
+        "#]],
+    )
+}
+
+#[test]
+fn test_citation_unused_references_chain() {
+    check(
+        r#"
+%! main.tex
+\addbibresource{main.bib}
+\cite{set}
+
+%! main.bib
+@set{set, entryset = {foo}}
+@article{foo, xdata = {bar}}
+@xdata{bar, xdata = {baz}}
+@xdata{baz,}
+"#,
+        expect![[r#"
+            []
+        "#]],
+    )
+}
+
+#[test]
+fn test_citation_unused_related_other_file() {
+    check(
+        r#"
+%! main.tex
+\addbibresource{a.bib}
+\addbibresource{b.bib}
+\cite{foo}
+
+%! a.bib
+@article{foo, related = {bar}}
+
+%! b.bib
+@article{bar,}
+@article{baz,}
+"#,
+        expect![[r#"
+            [
+                (
+                    "file:///texlab/b.bib",
+                    [
+                        Bib(
+                            24..27,
+                            UnusedEntry,
+                        ),
+                    ],
+                ),
+            ]
+        "#]],
+    )
+}
+
+#[test]
 fn test_label_duplicate() {
     check(
         r#"
