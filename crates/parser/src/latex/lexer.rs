@@ -24,6 +24,14 @@ impl<'a> Lexer<'a> {
         self.tokens.last().map(|(kind, _)| *kind)
     }
 
+    pub fn peek_nth(&self, n: usize) -> Option<Token> {
+        self.tokens.iter().rev().nth(n).map(|(kind, _)| *kind)
+    }
+
+    pub fn text_nth(&self, n: usize) -> Option<&'a str> {
+        self.tokens.iter().rev().nth(n).map(|(_, text)| *text)
+    }
+
     pub fn eat(&mut self) -> Option<(SyntaxKind, &'a str)> {
         let (kind, text) = self.tokens.pop()?;
         let kind = match kind {
