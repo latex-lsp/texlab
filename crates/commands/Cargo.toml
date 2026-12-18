@@ -13,6 +13,7 @@ bstr.workspace = true
 crossbeam-channel.workspace = true
 itertools.workspace = true
 libc.workspace = true
+line-index = { path = "../line-index" }
 log.workspace = true
 rowan.workspace = true
 rustc-hash.workspace = true
@@ -23,6 +24,7 @@ url.workspace = true
 [dev-dependencies]
 distro = { path = "../distro" }
 expect-test.workspace = true
+tempfile.workspace = true
 test-utils = { path = "../test-utils" }
 
 [lib]

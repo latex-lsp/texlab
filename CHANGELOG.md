@@ -11,12 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add `texlab.clean.executable`, `texlab.clean.args`, `texlab.clobber.executable`, and `texlab.clobber.args` options to configure the commands used by `texlab.cleanAuxiliary` and `texlab.cleanArtifacts`
 - Detect `llmk.toml` and use its `output_directory` as the auxiliary, log, and PDF directory
+- Add `%c` placeholder to `texlab.forwardSearch.args` for the one-based UTF-8 column of the cursor,
+  so PDF viewers can show the word at the cursor instead of only its line
 
 ### Fixed
 
 - Run the clean command in the directory of the project root instead of the working directory of the server
 - Use `texlab.diagnosticsDelay` to debounce diagnostics updates with the goal of reducing load of the client
   ([#1551](https://github.com/latex-lsp/texlab/issues/1551))
+- Update the cursor position used by forward search after building on `textDocument/documentHighlight` requests,
+  so it follows the cursor in clients that cannot pass the position to `textDocument/build`
 
 ## [5.26.0] - 2026-06-25
 
