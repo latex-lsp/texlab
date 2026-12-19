@@ -5,11 +5,14 @@ use syntax::bibtex;
 use crate::Options;
 
 fn check(input: &str, expect: Expect) {
+    expect.assert_eq(&format(input, &Options::default()));
+}
+
+fn format(input: &str, options: &Options) -> String {
     let green = parser::parse_bibtex(input);
     let root = bibtex::SyntaxNode::new_root(green);
     let line_index = LineIndex::new(input);
-    let output = crate::format(&root, &line_index, &Options::default());
-    expect.assert_eq(&output);
+    crate::format(&root, &line_index, options)
 }
 
 #[test]
@@ -25,6 +28,46 @@ fn test_wrap_long_lines() {
                        amet, consectetur adipiscing elit.},
             }"#]],
     );
+}
+
+#[test]
+fn test_wrap_accented_names() {
+    let input = r#"@article{abc123,
+    author = {{LastName}, ReallyReallyReallyReallyReallyReallyLongName and {LLL\"ast}, First},
+    editor = {{LastName}, ReallyReallyReallyReallyReallyReallyLongName and L{\"a}st, First},
+}"#;
+    let expected = expect![[r#"
+        @article{abc123,
+            author = {{LastName}, ReallyReallyReallyReallyReallyReallyLongName and
+                      {LLL\"ast}, First},
+            editor = {{LastName}, ReallyReallyReallyReallyReallyReallyLongName and
+                      L{\"a}st, First},
+        }"#]];
+    for line_length in 79..=81 {
+        let options = Options {
+            line_length,
+            ..Options::default()
+        };
+        let output = format(input, &options);
+        expected.assert_eq(&output);
+        assert_eq!(format(&output, &options), output);
+    }
+}
+
+#[test]
+fn test_wrap_unbroken_value() {
+    let input = r#"@article{foo, bar = {L{\"a}st}}"#;
+    let options = Options {
+        line_length: 10,
+        ..Options::default()
+    };
+    let output = format(input, &options);
+    expect![[r#"
+        @article{foo,
+            bar = {L{\"a}st},
+        }"#]]
+    .assert_eq(&output);
+    assert_eq!(format(&output, &options), output);
 }
 
 #[test]
