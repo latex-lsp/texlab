@@ -96,7 +96,9 @@ fn value(mut ptr: TokenPtr<ValueToken>) -> TokenPtr<ValueToken> {
     if let Some(token) = ptr.current() {
         match token {
             ValueToken::Whitespace => unreachable!(),
-            ValueToken::Pound | ValueToken::Comma | ValueToken::RCurly => return ptr,
+            ValueToken::Pound | ValueToken::Comma | ValueToken::RCurly | ValueToken::RParen => {
+                return ptr;
+            }
             ValueToken::Integer | ValueToken::Name => ptr = literal(ptr),
             ValueToken::LCurly => ptr = curly_group(ptr.morph()).morph(),
             ValueToken::Quote => ptr = quote_group(ptr.morph()).morph(),
@@ -324,13 +326,16 @@ enum ValueToken {
     #[token("}")]
     RCurly,
 
+    #[token(")")]
+    RParen,
+
     #[token("\"")]
     Quote,
 
     #[regex(r"\d+", priority = 3)]
     Integer,
 
-    #[regex(r#"[^\s"\{\},#]+"#)]
+    #[regex(r#"[^\s"\{\},#)]+"#)]
     Name,
 }
 
@@ -411,6 +416,7 @@ impl From<ValueToken> for SyntaxKind {
             ValueToken::Comma => COMMA,
             ValueToken::LCurly => L_CURLY,
             ValueToken::RCurly => R_CURLY,
+            ValueToken::RParen => R_DELIM,
             ValueToken::Quote => QUOTE,
             ValueToken::Integer => INTEGER,
             ValueToken::Name => NAME,

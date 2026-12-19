@@ -1,4 +1,6 @@
 use expect_test::{Expect, expect};
+use rowan::ast::AstNode;
+use syntax::bibtex::{HasDelims, HasValue, Root, SyntaxKind, SyntaxNode};
 
 use crate::parse_bibtex;
 
@@ -16,6 +18,24 @@ fn test_smoke() {
 
     "#]],
     );
+}
+
+#[test]
+fn test_parenthesized_entries_with_literal_values() {
+    for (field, value, kind) in [
+        ("year", "2026", SyntaxKind::INTEGER),
+        ("month", "jan", SyntaxKind::NAME),
+    ] {
+        let input = format!("@article(key, {field} = {value})");
+        let root = Root::cast(SyntaxNode::new_root(parse_bibtex(&input))).unwrap();
+        let entry = root.entries().next().unwrap();
+        let value_node = entry.fields().next().unwrap().value().unwrap();
+        let token = value_node.syntax().first_token().unwrap();
+
+        assert_eq!(token.text(), value);
+        assert_eq!(token.kind(), kind);
+        assert_eq!(entry.right_delim_token().unwrap().text(), ")");
+    }
 }
 
 #[test]
