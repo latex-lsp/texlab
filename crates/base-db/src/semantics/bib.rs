@@ -14,7 +14,13 @@ pub struct Semantics {
     pub strings: Vec<StringDef>,
     /// Map from string definition keys to their expanded values.
     pub expanded_defs: FxHashMap<String, String>,
+    /// Map from entry keys to the keys named in their `crossref`, `entryset`,
+    /// `related`, `xdata` or `xref` fields.
+    pub entry_references: FxHashMap<String, Vec<Span>>,
 }
+
+/// Fields whose values are lists of entry keys.
+const KEY_REFERENCE_FIELDS: [&str; 5] = ["crossref", "entryset", "related", "xdata", "xref"];
 
 impl Semantics {
     pub fn process_root(&mut self, root: &bibtex::SyntaxNode) {
@@ -32,6 +38,30 @@ impl Semantics {
             let type_token = entry.type_token().unwrap();
             let category = BibtexEntryType::find(type_token.text())
                 .map_or(BibtexEntryTypeCategory::Misc, |ty| ty.category);
+
+            for field in entry.fields() {
+                let is_key_reference = field.name_token().is_some_and(|name| {
+                    KEY_REFERENCE_FIELDS
+                        .iter()
+                        .any(|key_field| name.text().eq_ignore_ascii_case(key_field))
+                });
+
+                let Some(value) = field.value().filter(|_| is_key_reference) else {
+                    continue;
+                };
+
+                let keys = value
+                    .syntax()
+                    .descendants_with_tokens()
+                    .filter_map(|element| element.into_token())
+                    .filter(|token| matches!(token.kind(), bibtex::WORD | bibtex::INTEGER))
+                    .map(|token| Span::from(&token));
+
+                self.entry_references
+                    .entry(name.text().into())
+                    .or_default()
+                    .extend(keys);
+            }
 
             let field_values = entry.fields().filter_map(|field| {
                 Some(TextFieldData::parse(&field.value()?, &self.expanded_defs)?.text)
