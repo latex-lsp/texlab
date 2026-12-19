@@ -66,16 +66,6 @@ impl<'a> Formatter<'a> {
         self.output.push_str(&token.text().to_lowercase());
     }
 
-    fn should_insert_space(
-        &self,
-        previous: &bibtex::SyntaxToken,
-        current: &bibtex::SyntaxToken,
-    ) -> bool {
-        let previous = self.line_index.line_col(previous.text_range().end());
-        let current = self.line_index.line_col(current.text_range().start());
-        previous.line != current.line || previous.col < current.col
-    }
-
     fn base_align(&self) -> usize {
         self.output[self.output.rfind('\n').unwrap_or(0)..]
             .chars()
@@ -145,21 +135,18 @@ impl<'a> Formatter<'a> {
                     .filter(|token| token.kind() != bibtex::WHITESPACE)
                     .collect();
 
-                self.output.push_str(tokens[0].text());
-
                 let align = self.align.pop().unwrap_or_default();
-                let mut length = align + tokens[0].text().chars().count();
-                for i in 1..tokens.len() {
-                    let previous = &tokens[i - 1];
-                    let current = &tokens[i];
-                    let current_length = current.text().chars().count();
-
-                    let insert_space = self.should_insert_space(previous, current);
-                    let space_length = if insert_space { 1 } else { 0 };
-
-                    if length + current_length + space_length > self.options.line_length {
+                let mut length = align;
+                let words = tokens.chunk_by(|previous, next| {
+                    self.line_index.line_col(previous.text_range().end())
+                        == self.line_index.line_col(next.text_range().start())
+                });
+                for (i, word) in words.enumerate() {
+                    let word_length: usize = word.iter().map(|t| t.text().chars().count()).sum();
+                    let insert_space = i > 0;
+                    if insert_space && length + 1 + word_length > self.options.line_length {
                         self.output.push('\n');
-                        self.output.push_str(self.indent.as_ref());
+                        self.output.push_str(self.indent);
                         for _ in 0..=align - self.options.tab_size {
                             self.output.push(' ');
                         }
@@ -168,8 +155,10 @@ impl<'a> Formatter<'a> {
                         self.output.push(' ');
                         length += 1;
                     }
-                    self.output.push_str(current.text());
-                    length += current_length;
+                    for token in word {
+                        self.output.push_str(token.text());
+                    }
+                    length += word_length;
                 }
             }
             bibtex::ROOT | bibtex::JUNK => {
