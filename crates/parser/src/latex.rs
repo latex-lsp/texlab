@@ -892,6 +892,10 @@ impl<'a> Parser<'a> {
         self.builder.start_node(LABEL_REFERENCE.into());
         self.eat();
         self.trivia();
+        if self.lexer.peek() == Some(Token::LBrack) {
+            self.brack_group();
+        }
+
         if self.lexer.peek() == Some(Token::LCurly) {
             self.curly_group_word_list();
         }
