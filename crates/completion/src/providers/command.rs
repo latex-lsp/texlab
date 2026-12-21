@@ -148,7 +148,8 @@ fn find_command_name_ast<L: rowan::Language>(
         .find(|token| token.kind() == kind)?;
 
     let full_range = token.text_range();
-    let text = String::from(&token.text()[1..]);
+    let cursor_index: usize = (offset - full_range.start()).into();
+    let text = String::from(token.text().get(1..cursor_index)?);
     Some(Span::new(
         text,
         TextRange::new(full_range.start() + TextSize::of('\\'), full_range.end()),
