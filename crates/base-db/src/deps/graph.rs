@@ -200,6 +200,12 @@ impl Graph {
                 file_name_db
                     .get(name)
                     .or_else(|| start.root.file_name_db.get(name))
+                    .or_else(|| {
+                        if link.kind != semantics::tex::LinkKind::Sty {
+                            return None;
+                        }
+                        file_name_db.get_relative(start.source.path.as_deref()?, name)
+                    })
             })
             .filter(|path| {
                 home_dir.is_some_and(|dir| path.starts_with(dir))
