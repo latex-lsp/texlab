@@ -787,7 +787,7 @@ fn component_command_simple_package() {
 %! main.tex
 \usepackage{lipsum}
 \lips
-   |
+     |
  ^^^^"#,
         expect![[r#"
             [
@@ -843,7 +843,7 @@ fn component_command_bibtex() {
 %! main.bib
 @article{b,
     c = {\LaT }
-           |
+             |
           ^^^
 }"#,
         expect![[r#"
@@ -1797,7 +1797,7 @@ fn test_user_command() {
 %! main.tex
 \foobar
 \fooba
-   |
+      |
  ^^^^^
 \begin{foo}
 \end{foo}
@@ -2370,4 +2370,46 @@ fn test_custom_glossary_reference_command() {
             ]
         "#]],
     );
+}
+
+#[test]
+fn command_completion_uses_prefix_and_replaces_the_whole_name() {
+    use base_db::{CompletionConfig, MatchingAlgo};
+
+    let input = r#"
+%! main.tex
+\newcommand{\implies}{\Rightarrow}
+\newcommand{\impliedby}{\Leftarrow}
+$\impliedby
+       |
+  ^^^^^^^^^"#;
+
+    for matcher in [
+        MatchingAlgo::Skim,
+        MatchingAlgo::SkimIgnoreCase,
+        MatchingAlgo::Prefix,
+        MatchingAlgo::PrefixIgnoreCase,
+    ] {
+        let mut fixture = test_utils::fixture::Fixture::parse(input);
+        fixture.workspace.set_config(Config {
+            completion: CompletionConfig { matcher },
+            ..Config::default()
+        });
+        let spec = &fixture.documents[0];
+        let document = fixture.workspace.lookup(&spec.uri).unwrap();
+        let params = CompletionParams {
+            feature: FeatureParams::new(&fixture.workspace, document),
+            offset: spec.cursor.unwrap(),
+        };
+        let result = crate::complete(&params);
+
+        for name in ["implies", "impliedby"] {
+            let item = result
+                .items
+                .iter()
+                .find(|item| item.data.label() == name)
+                .unwrap_or_else(|| panic!("missing completion {name}"));
+            assert_eq!(item.range, spec.ranges[0]);
+        }
+    }
 }
