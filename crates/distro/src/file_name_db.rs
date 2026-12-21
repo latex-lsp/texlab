@@ -55,9 +55,23 @@ impl FileNameDB {
         self.files.get(name).map(|file| file.path())
     }
 
+    pub fn get_relative(&self, source: &Path, name: &str) -> Option<&Path> {
+        let name = Path::new(name);
+        let target = self.get(name.file_name()?.to_str()?)?;
+        if !self.contains(source) {
+            return None;
+        }
+
+        // The index is keyed by basename, so verify the entire relative path.
+        let relative = target.strip_prefix(source.parent()?).ok()?;
+        (relative == name.strip_prefix(".").unwrap_or(name)).then_some(target)
+    }
+
     pub fn contains(&self, path: &Path) -> bool {
-        let name = path.file_name().unwrap().to_str().unwrap();
-        self.get(name) == Some(path)
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .and_then(|name| self.get(name))
+            == Some(path)
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (&str, &Path)> + '_ {
@@ -97,5 +111,30 @@ impl FileNameDB {
                 self.insert(file);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_subpackages_only_under_the_including_package() {
+        let mut db = FileNameDB::default();
+        let source = Path::new("texmf/style/style.sty");
+        let target = Path::new("texmf/style/submodules/commands.sty");
+        db.insert(source.to_owned());
+        db.insert(target.to_owned());
+
+        assert_eq!(db.get("commands.sty"), Some(target));
+        for name in ["submodules/commands.sty", "./submodules/commands.sty"] {
+            assert_eq!(db.get_relative(source, name), Some(target));
+        }
+        assert_eq!(db.get_relative(source, "other/commands.sty"), None);
+        assert_eq!(db.get_relative(source, "../submodules/commands.sty"), None);
+        assert_eq!(
+            db.get_relative(Path::new("texmf/style/main.tex"), "submodules/commands.sty"),
+            None
+        );
     }
 }
