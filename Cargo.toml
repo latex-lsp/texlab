@@ -57,7 +57,7 @@ toml = { version = "0.8.23", default-features = false, features = ["parse"] }
 uds_windows = "1.1.0"
 unicode-normalization = "0.1.25"
 url = "2.5.8"
-versions = "7.0.0"
+versions = "8.0.1"
 
 [profile.release]
 lto = "thin"
