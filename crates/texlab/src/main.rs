@@ -4,7 +4,7 @@ use anyhow::Result;
 use clap::{ArgAction, Parser, Subcommand};
 use log::LevelFilter;
 use lsp_server::Connection;
-use texlab::Server;
+use texlab::{InverseSearchScope, Server};
 use url::Url;
 
 /// An implementation of the Language Server Protocol for LaTeX
@@ -99,13 +99,18 @@ fn main() -> Result<()> {
                 lsp_types::Position::new(line, 0),
             );
 
-            if let Err(why) = ipc::send_request(params) {
-                eprintln!(
-                    "Failed to send inverse search request to the main instance. Is the server running?"
-                );
-                eprintln!("Details: {why:?}");
-                std::process::exit(-1);
+            for scope in [
+                InverseSearchScope::Opened,
+                InverseSearchScope::Workspace,
+                InverseSearchScope::Any,
+            ] {
+                if ipc::send_request(&(scope, &params))? {
+                    return Ok(());
+                }
             }
+
+            eprintln!("Failed to send inverse search request. Is the server running?");
+            std::process::exit(-1);
         }
     }
 

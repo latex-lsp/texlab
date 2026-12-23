@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Send inverse search requests to the instance that has the document open instead of the newest instance
 - Reload documents that change on disk after the editor closes them
 - Run the clean command in the directory of the project root instead of the working directory of the server
 - Use `texlab.diagnosticsDelay` to debounce diagnostics updates with the goal of reducing load of the client

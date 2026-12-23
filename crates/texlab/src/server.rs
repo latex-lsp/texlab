@@ -23,7 +23,7 @@ use notify::event::ModifyKind;
 use notify_debouncer_full::{DebouncedEvent, Debouncer, RecommendedCache};
 use parking_lot::{Mutex, RwLock};
 use rustc_hash::FxHashSet;
-use serde::{Serialize, de::DeserializeOwned};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Map, Value};
 use threadpool::ThreadPool;
 use url::Url;
@@ -56,6 +56,14 @@ enum InternalMessage {
     ChktexFinished(Url, Vec<diagnostics::Diagnostic>),
     ForwardSearch(Url, Option<Position>),
     InverseSearch(TextDocumentPositionParams),
+}
+
+/// The instances that should accept an inverse search request.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub enum InverseSearchScope {
+    Opened,
+    Workspace,
+    Any,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -988,8 +996,18 @@ impl Server {
 
     fn setup_ipc_server(&mut self) {
         let sender = self.internal_tx.clone();
-        let _ = ipc::spawn_server(move |params: TextDocumentPositionParams| {
-            let _ = sender.send(InternalMessage::InverseSearch(params));
+        let workspace = Arc::clone(&self.workspace);
+        let _ = ipc::spawn_server(move |(scope, params)| {
+            let params: TextDocumentPositionParams = params;
+            let uri = from_proto::url(&params.text_document.uri);
+            let owner = workspace.read().lookup(&uri).map(|document| document.owner);
+            let accepted = match scope {
+                InverseSearchScope::Opened => owner == Some(Owner::Client),
+                InverseSearchScope::Workspace => owner.is_some(),
+                InverseSearchScope::Any => true,
+            };
+
+            accepted && sender.send(InternalMessage::InverseSearch(params)).is_ok()
         });
     }
 
@@ -1140,6 +1158,7 @@ impl Server {
         self.pull_options();
         self.setup_ipc_server();
         self.process_messages()?;
+        ipc::remove_socket();
         self.pool.join();
         Ok(())
     }
