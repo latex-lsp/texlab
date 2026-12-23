@@ -195,7 +195,29 @@ impl Workspace {
     pub fn close(&mut self, uri: &Url) -> Option<()> {
         let mut document = self.lookup(uri)?.clone();
         document.owner = Owner::Server;
-        self.documents.insert(document);
+        self.documents.replace(document);
         Some(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_close_resets_owner() {
+        let uri = Url::parse("file:///main.tex").unwrap();
+        let cursor = LineCol { line: 0, col: 0 };
+        let mut workspace = Workspace::default();
+        workspace.open(
+            uri.clone(),
+            String::new(),
+            Language::Tex,
+            Owner::Client,
+            cursor,
+        );
+
+        workspace.close(&uri);
+        assert_eq!(workspace.lookup(&uri).unwrap().owner, Owner::Server);
     }
 }
