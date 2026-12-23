@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Reload documents that change on disk after the editor closes them
 - Run the clean command in the directory of the project root instead of the working directory of the server
 - Use `texlab.diagnosticsDelay` to debounce diagnostics updates with the goal of reducing load of the client
   ([#1551](https://github.com/latex-lsp/texlab/issues/1551))
