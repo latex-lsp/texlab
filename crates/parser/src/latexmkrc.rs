@@ -90,9 +90,10 @@ mod v484 {
         // Create an empty dummy TeX file to let latexmk continue
         std::fs::write(temp_dir.path().join("dummy.tex"), "")?;
 
-        // Run `latexmk -dir-report-only` to obtain out_dir and aux_dir values.
+        // Run `latexmk -dir-report-only dummy.tex` to obtain out_dir and aux_dir values.
         let output = std::process::Command::new("latexmk")
             .arg("-dir-report-only")
+            .arg("dummy.tex")
             .current_dir(temp_dir.path())
             .output()?;
 
@@ -216,4 +217,16 @@ fn parse_texinputs<'a>(
     }
 
     (file_name_db, lines)
+}
+
+#[test]
+#[ignore = "requires latexmk 4.84 or later"]
+fn default_files_does_not_override_probe() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = v484::parse_latexmkrc(
+        "$aux_dir = 'build'; @default_files = ('main.tex');",
+        dir.path(),
+    )
+    .unwrap();
+    assert_eq!(data.aux_dir.as_deref(), Some("build"));
 }
